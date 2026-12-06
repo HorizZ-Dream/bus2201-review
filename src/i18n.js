@@ -139,7 +139,7 @@
     // 通用按钮与标签
     '全部': 'All', '全部主题': 'All topics', '全部 →': 'All →', '开始': 'Start', '保存': 'Save',
     '关闭': 'Close', '取消': 'Cancel', '确定': 'OK', '请确认': 'Please confirm', '打印': 'Print',
-    '复制 TeX': 'Copy TeX', '已复制': 'Copied', '看解析': 'Show solution', '对答案': 'Check',
+    '复制 TeX': 'Copy TeX', '复制按键': 'Copy keys', '按键流水': 'Keystrokes', '防错：': 'Tip: ', '已复制': 'Copied', '看解析': 'Show solution', '对答案': 'Check',
     '跳过': 'Skip', '下一题 →': 'Next →', '看结果': 'See results', '再来一组': 'Another set',
     '重做': 'Redo', '移除': 'Remove', '清空': 'Clear', '导入进度': 'Import', '导出进度': 'Export',
     '清空记录': 'Reset data', '标记已掌握': 'Mark mastered', '✓ 已掌握': '✓ Mastered',

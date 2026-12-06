@@ -106,10 +106,12 @@
 
     // 真题讲解
     const teach = t.teach || {};
+    const teachCalc = teach.calc || t.calc || null;
     const steps = h('div', { class: 'steps-box' },
       h('div', { class: 'steps-title', style: { textTransform: 'none' } }, `真题拆解 · ${teach.source || ''}${teach.page ? ' · p.' + teach.page : ''}`),
       h('div', { class: 'q-text', html: biBlock(teach.brief, teach.briefZh) }),
       h('ol', { class: 'steps' }, (teach.steps || []).map(s => h('li', { html: bi(s.en, s.zh) }))),
+      teachCalc ? UI.calcBox(teachCalc) : null,
       teach.answer ? h('div', { class: 'callout good', html: '<b>' + (App.lang === 'en' ? 'Answer: ' : App.lang === 'zh' ? '参考答案：' : '参考答案 / Answer：') + '</b>' + biBlock(teach.answer, teach.answerZh) }) : null);
 
     // 练习
@@ -166,11 +168,13 @@
         h('div', { class: 'btn-row' }, h('button', { class: 'btn primary', onclick: check }, '提交判分')));
     }
 
+    const practiceCalc = pr.calc || (!isMcq ? t.calc : null);
     const practiceCard = h('div', { class: 'card mt2' },
       h('div', { class: 'row between' },
         h('h2', { class: 'mb0' }, '轮到你做'),
         h('span', { class: 'badge' }, isMcq ? '同型变式 · 单选' : '同型变式 · 换数手算')),
       h('div', { class: 'q-text mt1', html: biBlock(pr.q, pr.qZh) }),
+      practiceCalc ? UI.calcBox(practiceCalc) : null,
       answerBody,
       h('div', { class: 'btn-row mt1' }, h('button', { class: 'btn ghost', onclick: () => { explain.hidden = false; } }, '直接看步骤')),
       result, explain);

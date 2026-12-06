@@ -28,6 +28,31 @@
   /* ---------------- 引用链接 ---------------- */
   UI.refs = refs => (refs ? App.refLinks(refs) : null);
 
+  /* ---------------- 按计算器（Casio fx-50FH II） ---------------- */
+  UI.calcBox = function (calc) {
+    if (!calc || !Array.isArray(calc.keys) || !calc.keys.length) return null;
+    const fHtml = calc.formula
+      ? (String(calc.formula).includes('$') ? App.md(calc.formula) : App.tex(calc.formula, true))
+      : '';
+    const copyBtn = h('button', {
+      type: 'button',
+      class: 'btn small ghost calc-copy',
+      onclick: () => App.copy(calc.keys.join('\n')),
+    }, '复制按键');
+    const summary = document.createElement('summary');
+    summary.className = 'calc-sum';
+    summary.textContent = '按计算器 · fx-50FH II';
+    return h('details', { class: 'calc-box' },
+      summary,
+      h('div', { class: 'calc-body' },
+        fHtml ? h('div', { class: 'calc-formula tex-block', html: fHtml }) : null,
+        h('div', { class: 'calc-keys-head' },
+          h('span', { class: 'calc-label' }, '按键流水'),
+          copyBtn),
+        h('ol', { class: 'calc-keys' }, calc.keys.map(k => h('li', null, h('code', { text: String(k) })))),
+        calc.hint ? h('div', { class: 'calc-hint', html: '<b>' + App.esc(App.trText ? App.trText('防错：') : '防错：') + '</b>' + App.md(calc.hint) }) : null));
+  };
+
   /* ---------------- 公式 ---------------- */
   UI.formulaBlock = function (f) {
     const tex = (App.lang !== 'zh' && App.tr && App.tr(f.tex)) || f.tex;
@@ -171,7 +196,8 @@
       const btn = h('button', { class: 'btn primary', onclick: go }, '对答案');
       inputs.forEach(f => f.input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
       box.append(h('div', { class: 'answer-inputs' }, inputs.map(f => f.wrap)), h('div', { class: 'btn-row' }, btn,
-        h('button', { class: 'btn ghost', onclick: () => { explain.hidden = false; } }, '看解析')));
+        h('button', { class: 'btn ghost', onclick: () => { explain.hidden = false; } }, '看解析')),
+        q.calc ? UI.calcBox(q.calc) : null);
     }
     box.append(res, explain);
     return box;
@@ -193,6 +219,7 @@
       p.options && p.options.length ? h('div', { class: 'options' }, p.options.map((o, i) => h('div', { class: 'option', style: { cursor: 'default' } }, h('span', { class: 'opt-key' }, 'ABCDEFGH'[i]), h('span', { html: App.bmd(o) })))) : null);
     const ansBlock = h('div', null,
       h('div', { class: 'callout good', html: '<b>' + (App.lang === 'zh' ? '答案：' : 'Answer: ') + '</b>' + App.bmd(p.answer == null ? (App.lang === 'zh' ? '（见步骤）' : '(see steps)') : String(p.answer)) }),
+      p.calc ? UI.calcBox(p.calc) : null,
       p.steps && p.steps.length ? App.steps(p.steps) : null,
       p.keys && p.keys.length ? h('div', { class: 'callout tip', html: '<b>' + (App.lang === 'zh' ? '考点：' : 'Key ideas:') + '</b><ul style="margin:.2em 0 0">' + p.keys.map(k => '<li>' + App.bmd(k.replace(/^考点：/, '').replace(/^Key idea:\s*/, '')) + '</li>').join('') + '</ul>' }) : null,
       p.pitfalls && p.pitfalls.length ? h('div', { class: 'callout warn', html: '<b>' + (App.lang === 'zh' ? '易错：' : 'Watch out:') + '</b><ul style="margin:.2em 0 0">' + p.pitfalls.map(k => '<li>' + App.bmd(k.replace(/^易错：/, '').replace(/^Common mistake:\s*/, '')) + '</li>').join('') + '</ul>' }) : null,
