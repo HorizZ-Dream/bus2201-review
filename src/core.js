@@ -1,4 +1,4 @@
-/* DOTE2011 复习网页 — core.js：DOM 工具、文本/公式渲染、存储、路由、搜索、弹窗。
+/* BUS2201 复习网页 — core.js：DOM 工具、文本/公式渲染、存储、路由、搜索、弹窗。
  * 公开 API 见 work/src/API.md。依赖：全局 S（stats.js）、window.DATA（构建时注入）、可选 window.katex。
  */
 (function () {
@@ -61,9 +61,10 @@
     t = esc(t);
     t = t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
-    t = t.replace(/【AI ?补充】/g, '<span class="badge ai" title="讲义里没有，由 AI 补充">AI 补充</span>');
-    t = t.replace(/【AI ?建议】/g, '<span class="badge ai" title="AI 的建议">AI 建议</span>');
-    t = t.replace(/【AI ?推断】/g, '<span class="badge ai" title="AI 的推断">AI 推断</span>');
+    const isEn = App.lang === 'en';
+    t = t.replace(/【AI ?补充】/g, `<span class="badge ai" title="${isEn ? 'Extra exam note beyond the paper' : '原卷之外的备考要点'}">${isEn ? 'Extra note' : '考前补充'}</span>`);
+    t = t.replace(/【AI ?建议】/g, `<span class="badge ai" title="${isEn ? 'Study tip' : '备考提示'}">${isEn ? 'Exam tip' : '备考提示'}</span>`);
+    t = t.replace(/【AI ?推断】/g, `<span class="badge ai" title="${isEn ? 'Derived note' : '推算说明'}">${isEn ? 'Worked note' : '推算说明'}</span>`);
     return t;
   }
   /** 文本 → HTML：转义 + $…$ / $$…$$ 公式 + **粗体** + `代码` + 【AI 补充】徽章 */
@@ -200,7 +201,7 @@
   App.field = function (label, opts = {}) {
     const id = opts.id || App.uid('f');
     const tag = opts.textarea ? 'textarea' : opts.options ? 'select' : 'input';
-    const attrs = { id, class: 'input' + (opts.cls ? ' ' + opts.cls : ''), placeholder: opts.placeholder, oninput: opts.oninput, onchange: opts.onchange };
+    const attrs = { id, class: 'input' + (opts.cls ? ' ' + opts.cls : ''), placeholder: opts.placeholder && App.trText ? App.trText(opts.placeholder) : opts.placeholder, oninput: opts.oninput, onchange: opts.onchange };
     if (tag === 'input') { attrs.type = opts.type || 'text'; if (opts.type === 'number') { attrs.step = opts.step ?? 'any'; attrs.inputmode = 'decimal'; } if (opts.min != null) attrs.min = opts.min; if (opts.max != null) attrs.max = opts.max; }
     if (tag === 'textarea') attrs.rows = opts.rows || 3;
     const input = h(tag, attrs, opts.options ? opts.options.map(o => h('option', { value: o.value ?? o, selected: (o.value ?? o) === opts.value ? true : null }, o.label ?? o)) : null);
@@ -324,15 +325,15 @@
   };
   App.openSearch = function (initial = '') {
     if (App.$('.search-wrap')) return;
-    const input = h('input', { class: 'input search-input', type: 'search', placeholder: '搜索知识点、公式、术语、题目、工具…（例如：置信区间、Poisson、p 值）', 'aria-label': '搜索' });
+    const input = h('input', { class: 'input search-input', type: 'search', placeholder: App.trText ? App.trText('搜索知识点、公式、术语、题目、工具…（例如：NPV、WACC、CAPM、MACRS）') : '搜索知识点、公式、术语、题目、工具…（例如：NPV、WACC、CAPM、MACRS）', 'aria-label': '搜索' });
     const list = h('div', { class: 'search-list', role: 'listbox' });
     let items = [], sel = 0;
     const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); };
     const draw = () => {
       items = App.search(input.value);
       list.innerHTML = '';
-      if (!input.value.trim()) { list.append(h('div', { class: 'muted pad' }, '输入关键词开始搜索；↑↓ 选择，Enter 打开，Esc 关闭。')); return; }
-      if (!items.length) { list.append(h('div', { class: 'muted pad' }, '没有找到。试试英文术语或更短的词。')); return; }
+      if (!input.value.trim()) { list.append(h('div', { class: 'muted pad' }, '输入关键词搜索全站（↑↓ 选择，Enter 直达，Esc 关闭）。')); return; }
+      if (!items.length) { list.append(h('div', { class: 'muted pad' }, '没有匹配结果，换个英文缩写或更短的关键词试试。')); return; }
       items.forEach((it, i) => list.append(h('a', { class: 'search-item' + (i === sel ? ' on' : ''), href: it.go, role: 'option', onclick: () => close() },
         h('span', { class: 'badge' }, it.type), h('span', { class: 'search-title', html: App.md((App.tr && App.tr(it.title)) || it.title) }), it.sub ? h('span', { class: 'muted small' }, it.sub) : null)));
     };

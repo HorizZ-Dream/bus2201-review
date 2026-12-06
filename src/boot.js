@@ -1,4 +1,4 @@
-/* DOTE2011 复习站 — 启动与界面胶水 */
+/* BUS2201 复习站 — 启动与界面胶水 */
 (function () {
   'use strict';
   const App = window.App;
@@ -49,6 +49,6 @@
   // 首次访问提示
   if (!App.store.get('visited')) {
     App.store.set('visited', Date.now());
-    setTimeout(() => App.toast('提示：按 / 可以随时搜索公式和题目'), 900);
+    setTimeout(() => App.toast(App.trText('快捷键：按 / 或 Ctrl+K 可随时搜公式和真题')), 900);
   }
 })();

@@ -1,4 +1,4 @@
-/* DOTE2011 复习站 — 进度 / 计划 / 关于 */
+/* BUS2201 复习站 — 进度 / 计划 / 关于 */
 (function () {
   'use strict';
   const App = window.App;
@@ -33,8 +33,8 @@
     const fcSeen = Object.keys(fcs).length;
     const fcYes = Object.values(fcs).filter(x => x.last === 'yes').length;
 
-    page.append(h('h1', null, '进度'),
-      h('p', { class: 'muted' }, '数据只存在这台电脑的浏览器里（localStorage）。换浏览器或清缓存会丢，重要的话在下面导出备份。'));
+    page.append(h('h1', null, '复习进度'),
+      h('p', { class: 'muted' }, '所有勾选、作答与错题记录都只保存在当前浏览器（localStorage）。换设备或清理缓存前，记得在底部导出备份。'));
 
     page.append(h('div', { class: 'grid mt2' },
       h('div', { class: 'card' }, h('div', { class: 'muted small' }, '知识点掌握'), h('b', { style: { fontSize: '1.8rem', fontFamily: 'var(--font-serif)' } }, `${doneSec} / ${totalSec}`), UI.meter(totalSec ? doneSec / totalSec : 0)),
@@ -78,13 +78,13 @@
     page.append(h('section', { class: 'card mt2' },
       h('h2', null, '数据'),
       h('div', { class: 'btn-row' },
-        h('button', { class: 'btn', onclick: () => App.download('dote2011-progress-' + App.dayKey(Date.now()) + '.json', JSON.stringify(App.store.all(), null, 2)) }, '导出进度'),
+        h('button', { class: 'btn', onclick: () => App.download('bus2201-progress-' + App.dayKey(Date.now()) + '.json', JSON.stringify(App.store.all(), null, 2)) }, '导出进度'),
         h('button', { class: 'btn', onclick: () => file.click() }, '导入进度'),
         h('button', {
-          class: 'btn danger', onclick: () => App.confirm('清空所有学习记录（掌握标记、作答、错题、闪卡）？导出的备份文件不受影响。', () => { App.store.reset(); App.render(); App.toast('已清空'); }, '清空'),
+          class: 'btn danger', onclick: () => App.confirm(App.trText('确认清空全部学习记录（掌握进度、作答、错题、闪卡）？已导出的备份不受影响。'), () => { App.store.reset(); App.render(); App.toast(App.trText('已清空')); }, App.trText('清空')),
         }, '清空记录'),
         file),
-      h('div', { class: 'muted small mt1' }, '导出的 JSON 可以复制到另一台电脑，用「导入进度」恢复。')));
+      h('div', { class: 'muted small mt1' }, '导出的 JSON 文件可以传到另一台设备，点「导入进度」原样恢复。')));
 
     return page;
   };
@@ -101,8 +101,8 @@
     const per = UI.perDay();
     const exam = App.examDate();
 
-    page.append(h('h1', null, '复习计划'),
-      h('p', { class: 'muted' }, '计划按「剩余节数 ÷ 剩余天数」自动算，标记为掌握的节会自动从清单里消失。'));
+    page.append(h('h1', null, '考前计划'),
+      h('p', { class: 'muted' }, '把你还没掌握的小节均摊到考前每一天；在主题页勾选「已掌握」后，清单会自动缩减并重算节奏。'));
 
     const dtVal = exam.toISOString().slice(0, 16);
     const dt = h('input', { class: 'input', type: 'datetime-local', value: (() => {
@@ -111,12 +111,12 @@
     })() });
     page.append(h('div', { class: 'card mt2' },
       h('div', { class: 'row between', style: { alignItems: 'flex-end' } },
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, '考试时间'), dt, h('span', { class: 'field-hint' }, '默认按 Syllabus：2026-12-03 16:30，105 分钟')),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, '考试时间'), dt, h('span', { class: 'field-hint' }, '默认日期为占位（3 小时闭卷），请改成你本学期的真实考试时间')),
         h('button', {
           class: 'btn primary', onclick: () => {
             const v = dt.value; if (!v) return;
             App.store.set('examDate', v);
-            App.toast('已更新考试时间');
+            App.toast(App.trText('已更新考试时间'));
             App.render();
           },
         }, '保存')),
@@ -126,7 +126,9 @@
         h('div', { class: 'hero-stat' }, h('span', null, '建议每天'), h('b', null, per + ' 节')),
         h('div', { class: 'hero-stat' }, h('span', null, '全部节数'), h('b', null, units.length + ' 节')))));
 
-    page.append(h('div', { class: 'callout warn mt2' }, `已掌握 ${units.length - left.length} 节，还剩 ${left.length} 节；按剩余天数算，每天约 ${per} 节。${left.length > days * per ? '时间紧，优先看有公式和例题的节，术语表可以扫读。' : '节奏正常，记得留出最后 1–2 天只过错题和公式卡。'}`));
+    page.append(h('div', { class: 'callout warn mt2' }, left.length > days * per
+      ? `已掌握 ${units.length - left.length} 节，还剩 ${left.length} 节；按当前考期每天需过 ${per} 节。时间偏紧，直接优先刷「题型通关」和带公式例题的小节。`
+      : `已掌握 ${units.length - left.length} 节，还剩 ${left.length} 节；每天推进 ${per} 节即可。记得留出考前最后 1–2 天专攻历年卷和错题。`));
 
     // 未来 7 天
     const tl = h('ul', { class: 'timeline mt1' });
@@ -146,7 +148,7 @@
           : h('div', { class: 'muted small' }, i === 6 ? '机动 / 补漏' : '（没有剩余节，刷题即可）')));
     });
     page.append(h('section', { class: 'card mt2' }, h('h2', null, '接下来 7 天'), tl,
-      left.length > per * 7 ? h('div', { class: 'muted small' }, `7 天按每天 ${per} 节只能排 ${per * 7} 节，剩下 ${left.length - per * 7} 节接在后面；实在看不完就优先「公式 + 例题」多的节。`) : null));
+      left.length > per * 7 ? h('div', { class: 'muted small' }, `未来 7 天按每天 ${per} 节可安排 ${per * 7} 节，其余 ${left.length - per * 7} 节顺延在后；时间不够就优先抓 Section B 高分计算题型。`) : null));
 
     // 全部节清单
     const byTopic = {};
@@ -159,15 +161,14 @@
     }));
     page.append(h('section', { class: 'card mt2' },
       h('h2', null, '待掌握清单'),
-      left.length ? pending : h('p', { class: 'muted' }, '全部标记完成了。')));
+      left.length ? pending : h('p', { class: 'muted' }, '全部小节已勾选掌握，去刷历年卷和错题吧。')));
 
     page.append(h('div', { class: 'callout tip mt2' },
-      h('b', null, '考前 3 天怎么用这个站：'),
+      h('b', null, '考前 3 天冲刺建议：'),
       h('ol', { style: { margin: '.3em 0 0' } },
-        h('li', null, '每天 1 份练习卷（Practice Final 优先），限时 105 分钟，写完整步骤。'),
-        h('li', null, '对答案时只看「步骤」和「考点」，错题当场进错题本。'),
-        h('li', null, '晚上过一遍公式速查 + 当天错题的闪卡。'),
-        h('li', null, '考前一天不要再开新知识点，只过错题、公式卡、术语表。'))));
+        h('li', null, '先用 1 天走完「题型通关」28 个高频题型，确保 Section B 每类大题都知道起手式和避坑点。'),
+        h('li', null, '每天掐表 3 小时整卷做 1 份近期期末真题（只用普通科学计算器，写清公式与 4 位小数步骤），当场核对丢分环节。'),
+        h('li', null, '考前最后一晚不再开新内容：集中清零「错题本」、默背公式表里没给的公式（如 CAPM 变式、WACC、MACRS 税盾），睡前速过一遍闪卡。'))));
     return page;
   };
 
@@ -178,56 +179,51 @@
     const page = h('div', { class: 'page' });
     const meta = window.DATA.meta || {};
     const c = meta.counts || {};
-    page.append(h('h1', null, '关于本站'),
+    const zhCount = Object.keys(window.DATA.zh || {}).length;
+    const typeCount = (window.DATA.types && window.DATA.types.types && window.DATA.types.types.length) || 0;
+    page.append(h('h1', null, '关于与使用说明'),
       h('div', { class: 'card mt1' },
         h('h2', null, '课程'),
         h('table', { class: 'table' },
           h('tbody', null,
-            h('tr', null, h('th', null, '课程'), h('td', null, meta.course || 'DOTE2011')),
-            h('tr', null, h('th', null, '中文名'), h('td', null, `${meta.courseZh || ''} / ${meta.courseZhTw || ''}`)),
-            h('tr', null, h('th', null, '学期'), h('td', null, meta.term || '')),
-            h('tr', null, h('th', null, '教师'), h('td', null, meta.teacher || '')),
-            h('tr', null, h('th', null, '期末考试'), h('td', null, meta.examText || '')))),
-        h('div', { class: 'callout mt1' }, '闭卷练习时，先辨认题目条件，再列出公式并写清计算步骤。')));
+            h('tr', null, h('th', null, '课程'), h('td', null, meta.course || 'BUS2201 Financial Management')),
+            h('tr', null, h('th', null, '中文名'), h('td', null, meta.courseZh || '财务管理')),
+            h('tr', null, h('th', null, '开课院系'), h('td', null, meta.term || 'Lingnan University · Department of Finance')),
+            h('tr', null, h('th', null, '考试形式'), h('td', null, meta.examText || '3 小时闭卷 · 100 分 · Section A 10 MCQ + Section B 综合题 · 禁用财务计算器')))),
+        h('div', { class: 'callout mt1' }, '考场只给基础公式表、禁用财务计算器，且要求写明计算过程。平时练习务必用普通科学计算器把每一步算到 4 位小数（百分比 2 位小数），拿稳步骤分。')));
 
     page.append(h('div', { class: 'card mt2' },
       h('h2', null, '内容怎么来的'),
       h('ul', null,
-        h('li', null, '6 份 past paper 的题面、答案与步骤从 PDF 抽取后**用英文重写**，每个知识点和公式都标了试卷页码（L1–L6 对应 6 份卷，如 L5 p.5），点页码可以直接打开原卷对应页。'),
-        h('li', null, '题目是**原创**的（模仿考试风格与考点，换情境与数字），答案用 src/stats.js 实际计算并核对，数值题有容差。'),
-        h('li', null, '卷子里没有的补充内容（公式推导、计算技巧）会标「AI 补充」，跟原卷区分开。'),
-        h('li', null, 'past paper 的题面是精简复述（关键数字 + 要求）；有官方答案的卷用官方口径，没给的由 AI 用 Python 实算并标注。')),
-      h('div', { class: 'callout warn mt1' }, '版权：past paper 版权归 Lingnan University 及课程教师所有。本站是个人复习用的改写与索引，不复制原文；请不要把原始 PDF 转发给第三方。')));
+        h('li', null, '全站考点紧扣 2023-24 至 2025-26 三个学年的 6 份 BUS2201 期末真题整理，按 Section A 概念选择与 Section B 综合计算拆成 28 个高频题型与 8 大核心主题。'),
+        h('li', null, '历年卷题面以精简要点呈现，并保留原卷页码索引（L1–L6 对应 6 份试卷）；未附官方评分标准的题目，所有推导步骤与数值结果均经脚本逐项复算核验。'),
+        h('li', null, '192 道原创自测题与 201 张闪卡围绕真题考点重新设计情境与数字，数值题内置合理容差，方便反复练手。'),
+        h('li', null, '右上角「EN+中 / EN / 中」可随时切换显示：默认英文为主、中文小字对照，方便熟悉英文考题表述的同时快速抓住思路。')),
+      h('div', { class: 'callout warn mt1' }, '版权说明：BUS2201 历年期末试卷及课程资料的版权归 Lingnan University 及相关授课教师所有。本站仅保留个人备考用的考点梳理、题型改写与独立练习，不包含亦不传播原始试卷 PDF。')));
 
     page.append(h('div', { class: 'card mt2' },
       h('h2', null, '数据'),
       h('table', { class: 'table' },
         h('tbody', null,
-          h('tr', null, h('th', null, '主题'), h('td', null, c.topics || 0)),
-          h('tr', null, h('th', null, '小节'), h('td', null, c.sections || 0)),
-          h('tr', null, h('th', null, '公式'), h('td', null, c.formulas || 0)),
-          h('tr', null, h('th', null, '例题'), h('td', null, c.examples || 0)),
-          h('tr', null, h('th', null, '原创题'), h('td', null, c.questions || 0)),
-          h('tr', null, h('th', null, '闪卡'), h('td', null, c.flashcards || 0)),
-          h('tr', null, h('th', null, '试卷小题'), h('td', null, c.problems || 0)),
-          h('tr', null, h('th', null, '英文对照'), h('td', null, (meta.i18nStats ? `${meta.i18nStats.done} / ${meta.i18nStats.total} 条（${Math.round(meta.i18nStats.done / Math.max(1, meta.i18nStats.total) * 100)}%）` : ''))),
-            h('tr', null, h('th', null, '构建时间'), h('td', null, meta.builtAt || '')))),
-      h('div', { class: 'muted small mt1' }, '内容数据在 content/*.json，改完运行 node build.cjs 重新打包。')));
+          h('tr', null, h('th', null, '题型通关'), h('td', null, typeCount)),
+          h('tr', null, h('th', null, '核心主题'), h('td', null, c.topics || 0)),
+          h('tr', null, h('th', null, '知识小节'), h('td', null, c.sections || 0)),
+          h('tr', null, h('th', null, '必考公式'), h('td', null, c.formulas || 0)),
+          h('tr', null, h('th', null, '精讲例题'), h('td', null, c.examples || 0)),
+          h('tr', null, h('th', null, '原创自测题'), h('td', null, c.questions || 0)),
+          h('tr', null, h('th', null, '速背闪卡'), h('td', null, c.flashcards || 0)),
+          h('tr', null, h('th', null, '真题小题'), h('td', null, c.problems || 0)),
+          h('tr', null, h('th', null, '中文对照词条'), h('td', null, zhCount)),
+          h('tr', null, h('th', null, '更新时间'), h('td', null, meta.builtAt || '')))),
+      h('div', { class: 'muted small mt1' }, '全部内容静态打包，打开网页即可直接使用，无需联网请求后端。')));
 
     page.append(h('div', { class: 'card mt2' },
-      h('h2', null, '中英对照'),
-      h('ul', null,
-        h('li', null, '右上角「EN+中」按钮切换：**EN+中**（英文为主、中文小字辅助，默认）→ **EN**（只显示英文）→ **中**（只显示中文）。'),
-        h('li', null, '正文为英文（Lingnan 英文授课），界面按钮保持中文，方便操作。'),
-        h('li', null, '英文由中文内容逐句翻译而来，术语按课程英文原词；公式、数字、页码与中文版完全一致。'),
-        h('li', null, '若某句还没有英文，会直接显示中文原文。'))));
-page.append(h('div', { class: 'card mt2' },
       h('h2', null, '使用说明'),
       h('ul', null,
-        h('li', null, '整个网站是离线单页应用，双击 index.html 就能用；不需要联网、不需要安装。'),
-        h('li', null, '「原始资料」文件夹要和 index.html 放在同一层，点页码才能打开 PDF。'),
-        h('li', null, '学习记录存在浏览器 localStorage（键名 bus2201-review-v1），换设备用「进度 → 导出/导入」。'),
-        h('li', null, '快捷键：/ 或 Ctrl+K 搜索；闪卡页 空格翻面、1/2/3 评分；Esc 关闭弹窗。'))));
+        h('li', null, '零依赖运行：打开网页即可离线使用，做题、查公式和计算器均在浏览器本地执行。'),
+        h('li', null, '本地存储：掌握进度、作答记录、错题本与自定义考期保存在浏览器 localStorage（键名 bus2201-review-v1），换设备请前往「进度」页导出或导入。'),
+        h('li', null, '语言与主题：右上角可切换「EN+中 / EN / 中」三种对照模式以及浅色／深色主题，适配不同复习环境。'),
+        h('li', null, '常用快捷键：按 / 或 Ctrl+K 随时站内搜索；闪卡页按空格翻面、1/2/3 标记熟练度、左右方向键切卡；Esc 关闭弹窗。'))));
     return page;
   };
 })();

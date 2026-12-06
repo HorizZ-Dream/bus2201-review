@@ -1,4 +1,4 @@
-/* DOTE2011 复习站 — 通用 UI 组件与题库判分
+/* BUS2201 复习站 — 通用 UI 组件与题库判分
  * 依赖 core.js（App.h / App.md / App.store …）与 data.js（window.DATA）。
  */
 (function () {
@@ -47,7 +47,7 @@
       e.steps && e.steps.length ? App.steps(e.steps) : null,
       e.answer != null ? h('div', { class: 'callout good', html: '<b>' + (App.lang === 'zh' ? '答案：' : 'Answer: ') + '</b>' + App.bmd(String(e.answer)) }) : null);
     body.hidden = true;
-    const btn = h('button', { class: 'btn small', onclick: () => { body.hidden = !body.hidden; btn.textContent = body.hidden ? '展开步骤与答案' : '收起'; } }, '展开步骤与答案');
+    const btn = h('button', { class: 'btn small', onclick: () => { body.hidden = !body.hidden; btn.textContent = App.trText(body.hidden ? '展开步骤与答案' : '收起'); } }, '展开步骤与答案');
     return h('div', { class: 'example' },
       h('div', { class: 'formula-head' }, h('h4', { html: App.bt(e.title || '例题') }), h('div', { class: 'row', style: { gap: '.4rem' } }, e.ref ? App.refLinks(e.ref) : null, btn)),
       h('div', { class: 'setup', html: App.bmd(e.setup) }),
@@ -59,11 +59,18 @@
     const st = App.topicStats(t.id);
     const nQ = (t.questions || []).length;
     const nF = (t.sections || []).reduce((a, s) => a + (s.formulas || []).length, 0);
+    const titleZh = App.zhTr && App.zhTr(t.title);
+    const mainTitle = App.lang === 'zh' ? (titleZh || t.title || t.id) : (t.titleEn || t.title || t.id);
+    const subTitle = App.lang === 'zh'
+      ? (t.titleEn || t.title || '')
+      : App.lang === 'en'
+        ? ''
+        : (titleZh && titleZh !== mainTitle ? titleZh : (t.titleEn && t.titleEn !== mainTitle ? t.titleEn : ''));
     return h('a', { class: 'card card-hover card-link', href: '#/topic/' + t.id },
       h('div', { class: 'row between', style: { alignItems: 'flex-start' } },
         h('div', null,
-          h('h3', { style: { marginBottom: '.1rem' } }, t.title || t.id),
-          h('div', { class: 'muted small' }, t.titleEn || '')),
+          h('h3', { style: { marginBottom: '.1rem' } }, mainTitle),
+          subTitle ? h('div', { class: 'muted small' }, subTitle) : null),
         h('span', { class: 'badge gold' }, 'L' + (t.lecs || []).join('·'))),
       h('div', { class: 'muted small', style: { margin: '.45rem 0 .6rem' } }, (App.pick(t.overview) || '').slice(0, 120) + ((App.pick(t.overview) || '').length > 120 ? '…' : '')),
       UI.meter(st.mastery, 'thin'),
@@ -178,7 +185,7 @@
       UI.typeBadge(p.type),
       p.topic ? UI.topicBadge(p.topic) : null,
       p.points ? h('span', { class: 'badge' }, p.points + ' 分') : null,
-      p.source ? h('span', { class: 'badge ' + (p.source === 'ai' ? 'gold' : 'ok'), title: p.source === 'ai' ? '官方未给答案，由 AI 解出并核算' : '答案来自官方解答' }, p.source === 'ai' ? 'AI 解' : '官方') : null,
+      p.source ? h('span', { class: 'badge ' + (p.source === 'ai' ? 'gold' : 'ok'), title: p.source === 'ai' ? '未附官方解答，步骤与结果已逐项复算' : '答案来自官方解答' }, p.source === 'ai' ? '精解' : '官方') : null,
       p.page ? h('span', { class: 'muted small' }, '题 p.' + p.page) : null,
       p.solPage ? h('span', { class: 'muted small' }, '解 p.' + p.solPage) : null);
     const body = h('div', null,
@@ -191,7 +198,7 @@
       p.pitfalls && p.pitfalls.length ? h('div', { class: 'callout warn', html: '<b>' + (App.lang === 'zh' ? '易错：' : 'Watch out:') + '</b><ul style="margin:.2em 0 0">' + p.pitfalls.map(k => '<li>' + App.bmd(k.replace(/^易错：/, '').replace(/^Common mistake:\s*/, '')) + '</li>').join('') + '</ul>' }) : null,
       p.note ? h('div', { class: 'callout', html: App.bmd(p.note) }) : null);
     ansBlock.hidden = !showAns;
-    const toggle = h('button', { class: 'btn small', onclick: () => { ansBlock.hidden = !ansBlock.hidden; toggle.textContent = ansBlock.hidden ? '显示答案与过程' : '收起答案'; } }, showAns ? '收起答案' : '显示答案与过程');
+    const toggle = h('button', { class: 'btn small', onclick: () => { ansBlock.hidden = !ansBlock.hidden; toggle.textContent = App.trText(ansBlock.hidden ? '显示答案与过程' : '收起答案'); } }, showAns ? '收起答案' : '显示答案与过程');
     return h('div', { class: 'q-card section-card', id: p.id }, h('div', { class: 'row between' }, meta, toggle), body, ansBlock);
   };
 
@@ -235,7 +242,7 @@
       const lv = d.n >= 12 ? 4 : d.n >= 8 ? 3 : d.n >= 4 ? 2 : d.n >= 1 ? 1 : 0;
       cells.push(h('i', { class: 'l' + lv, title: `${k}：${d.n} 题，正确 ${d.ok}` }));
     }
-    return h('div', null, h('div', { class: 'heat' }, cells), h('div', { class: 'muted tiny', style: { marginTop: '.4rem' } }, `最近 ${days} 天，颜色越深做题越多`));
+    return h('div', null, h('div', { class: 'heat' }, cells), h('div', { class: 'muted tiny', style: { marginTop: '.4rem' } }, `最近 ${days} 天刷题记录，颜色越深题量越多`));
   };
 
   /* ---------------- 搜索索引 ---------------- */

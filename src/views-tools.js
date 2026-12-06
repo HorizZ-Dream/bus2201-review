@@ -1,4 +1,4 @@
-/* DOTE2011 复习站 — 计算工具（描述统计 / 分布 / 计数 / 区间估计 / 假设检验 / 回归 / 临界值） */
+/* BUS2201 复习站 — 计算工具（描述统计 / 分布 / 计数 / 区间估计 / 假设检验 / 回归 / 临界值） */
 (function () {
   'use strict';
   const App = window.App;
@@ -370,7 +370,7 @@
     const tool = TOOLS.find(t => t.id === cur) || TOOLS[0];
 
     page.append(h('h1', null, '计算工具'),
-      h('p', { class: 'muted' }, '和考试一样：能算的交给它，重点练「选对公式、写对步骤」。所有计算都在本机浏览器完成，不联网。'));
+      h('p', { class: 'muted' }, '日常复算用：把繁琐算术交给它，自己专心练公式选择和手写步骤；考场禁用财务计算器，最终还是得用普通科学计算器手算一遍。'));
 
     page.append(h('div', { class: 'chips mt1' }, TOOLS.map(t =>
       h('a', { class: 'chip' + (t.id === tool.id ? ' on' : ''), href: '#/tools?t=' + t.id }, t.name))));
@@ -379,7 +379,7 @@
       h('div', { class: 'row between' }, h('h2', { class: 'mb0' }, tool.name), h('span', { class: 'muted small' }, tool.hint)),
       h('div', { class: 'mt2' }, BUILDERS[tool.id]())));
 
-    page.append(h('div', { class: 'callout note mt2' }, '提示：这里的临界值/概率用高精度算法算，和纸质表的第 3–4 位小数可能有差别；考试按试卷给的表或用插值，答案容差一般够。'));
+    page.append(h('div', { class: 'callout note mt2' }, '说明：此处按高精度算法计算，与纸质数表在第 3–4 位小数可能略有出入，核对步骤与思路即可。'));
     return page;
   };
 

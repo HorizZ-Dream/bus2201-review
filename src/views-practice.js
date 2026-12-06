@@ -1,4 +1,4 @@
-/* DOTE2011 复习站 — 练习与试卷页面 */
+/* BUS2201 复习站 — 练习与试卷页面 */
 (function () {
   'use strict';
   const App = window.App;
@@ -31,8 +31,8 @@
       wrongOnly: query.wrong === '1',
     };
 
-    page.append(h('h1', null, '刷题'),
-      h('p', { class: 'muted' }, '题库是原创的，按考试题型出：判断题（T/F）、单选、计算。计算题保留 4 位小数即可，容差内算对。做错的题自动进错题本。'));
+    page.append(h('h1', null, '专项刷题'),
+      h('p', { class: 'muted' }, '按期末题型组织的 192 道原创题：判断（T/F）、单选、手算计算。数值题默认按 4 位小数核对，容差内即算正确，错题自动收进错题本。'));
 
     /* ---- 设置面板 ---- */
     const panel = h('div', { class: 'card mt1' });
@@ -61,7 +61,7 @@
           h('div', null, h('div', { class: 'field-label mb1' }, '难度'), levelSeg),
           h('label', { class: 'field' }, h('span', { class: 'field-label' }, '题数'), nInput),
           h('button', { class: 'btn primary', onclick: () => start() }, '开始')));
-      if (opts.wrongOnly) panel.append(h('div', { class: 'callout warn mt1' }, '当前是「只练错题」模式，开始后从错题本抽题。'));
+      if (opts.wrongOnly) panel.append(h('div', { class: 'callout warn mt1' }, '当前为「专刷错题」模式，将只从错题本抽题，做对后可在错题本手动移除。'));
     }
 
     /* ---- 会话 ---- */
@@ -123,9 +123,9 @@
           h('div', { class: 'btn-row' },
             h('button', { class: 'btn primary', onclick: () => start() }, '再来一组'),
             h('a', { class: 'btn', href: '#/wrong' }, '错题本'))),
-        pct >= 0.9 ? h('div', { class: 'callout good mt2' }, '很稳。可以加点难度（考试难度 L3）或去刷模拟卷。')
-          : pct >= 0.7 ? h('div', { class: 'callout warn mt2' }, '基本掌握，错的地方回到对应知识点看一遍公式条件。')
-            : h('div', { class: 'callout bad mt2' }, '这组错得比较多，先回知识点页把要点和例题过一遍再来。'),
+        pct >= 0.9 ? h('div', { class: 'callout good mt2' }, '稳拿高分。直接切「考试难度」加压，或者挑一份历年期末卷掐表 3 小时实战。')
+          : pct >= 0.7 ? h('div', { class: 'callout warn mt2' }, '基础已经站稳，但还有丢分点。点开下面错题，把没记牢的公式条件和正负号再过一遍。')
+            : h('div', { class: 'callout bad mt2' }, '这组漏洞偏多，先别硬刷。回对应主题把核心例题重算一遍，或去「题型通关」顺着步骤找感觉。'),
         wrongOnes.length ? h('div', { class: 'mt2' },
           h('h3', null, '错题'),
           h('div', { class: 'stack' }, wrongOnes.map(q => h('div', { class: 'card tight' },
@@ -140,7 +140,7 @@
 
     function start() {
       let pool = collect();
-      if (!pool.length) { arena.innerHTML = ''; arena.append(UI.empty('这个筛选下没有题', '换主题或题型试试。')); return; }
+      if (!pool.length) { arena.innerHTML = ''; arena.append(UI.empty('这个筛选组合下暂时没有题', '放宽主题、题型或难度筛选再试一次。')); return; }
       if (opts.n >= pool.length) session = shuffle(pool.slice());
       else session = shuffle(pool.slice()).slice(0, opts.n);
       idx = 0; results = [];
@@ -154,7 +154,7 @@
     if (query.qid) {
       const q = qIndex()[query.qid];
       if (q) { session = [q]; idx = 0; results = []; arena.innerHTML = ''; drawRun(); }
-      else arena.append(UI.empty('找不到这道题', query.qid));
+      else arena.append(UI.empty('没有找到这道题', `题号 ${query.qid} 不存在，请从题库重新开始。`));
     }
     return page;
   };
@@ -164,10 +164,10 @@
    * ======================================================= */
   App.views.papers = function () {
     const page = h('div', { class: 'page' });
-    page.append(h('h1', null, '练习卷与作业'),
-      h('p', { class: 'muted' }, '六份期末卷按小题整理，可对照原卷页码练习，再检查解题步骤。'));
+    page.append(h('h1', null, '历年期末试卷'),
+      h('p', { class: 'muted' }, '6 份期末真题逐小题拆解，标有原卷页码与分值。先盖住答案自己动手写步骤，再展开核对思路与易错点。'));
     const ps = UI.papers();
-    if (!ps.length) { page.append(UI.empty('还没有试卷数据', '数据文件准备好后会自动出现。')); return page; }
+    if (!ps.length) { page.append(UI.empty('暂未加载试卷数据', '数据打包完成后会显示在这里。')); return page; }
     page.append(h('div', { class: 'grid wide' }, ps.map(p => {
       const probs = p.problems || [];
       const byType = probs.reduce((m, x) => (m[x.type] = (m[x.type] || 0) + 1, m), {});
@@ -178,10 +178,10 @@
           (p.format || []).map(f => h('span', { class: 'badge' }, f)),
           Object.keys(byType).map(t => h('span', { class: 'badge' }, `${UI.typeName(t)} ${byType[t]}`))),
         h('div', { class: 'row between mt1' },
-          h('span', { class: 'small muted' }, p.official ? '官方卷/解答' : '整理卷'),
+          h('span', { class: 'small muted' }, p.official ? '含官方解答' : '逐题精解'),
           h('span', { class: 'small' }, '打开 →')));
     })));
-    page.append(h('div', { class: 'callout tip mt2' }, '用法建议：先不看答案自己做一遍（纸张上写步骤），再逐题对步骤；错的题把考点抄到公式卡背面。'));
+    page.append(h('div', { class: 'callout tip mt2' }, '考前实战建议：挑最近两年的卷子，只带普通科学计算器限时 3 小时整卷做完并写满过程，再逐题对步骤；丢分的题型直接回「题型通关」补漏。'));
     return page;
   };
 
@@ -190,7 +190,7 @@
    * ======================================================= */
   App.views.paper = function (args, query) {
     const p = UI.paper(args[0]);
-    if (!p) return h('div', { class: 'page' }, UI.empty('找不到这份卷子', args[0], h('a', { class: 'btn', href: '#/papers' }, '返回试卷列表')));
+    if (!p) return h('div', { class: 'page' }, UI.empty('未找到该份试卷', `试卷编号 ${args[0]} 不存在。`, h('a', { class: 'btn', href: '#/papers' }, '返回试卷列表')));
     const page = h('div', { class: 'page' });
     const probs = p.problems || [];
     let filter = query.type || 'all';
@@ -245,15 +245,15 @@
     page.append(h('div', { class: 'row between' },
       h('div', null,
         h('h1', null, '错题本'),
-        h('p', { class: 'muted' }, `做错的题自动收集，共 ${valid.length} 道。点「重做」可以单独再练；连对两次后可以手动移除。`)),
+        h('p', { class: 'muted' }, `刷题时做错的题会自动归档到这里（当前 ${valid.length} 道）。考前把它们逐道重做，确认不再踩坑再点「移除」。`)),
       h('div', { class: 'btn-row' },
-        valid.length ? h('a', { class: 'btn primary', href: '#/practice?wrong=1&n=20' }, '练全部错题') : null,
+        valid.length ? h('a', { class: 'btn primary', href: '#/practice?wrong=1&n=20' }, '专刷错题') : null,
         valid.length ? h('button', {
-          class: 'btn ghost', onclick: () => App.confirm('清空错题本？这个操作不能撤销。', () => { App.store.set('wrong', {}); App.render(); }, '清空'),
+          class: 'btn ghost', onclick: () => App.confirm(App.trText('确认清空全部错题记录？清空后无法恢复。'), () => { App.store.set('wrong', {}); App.render(); }, App.trText('清空')),
         }, '清空') : null)));
 
     if (!valid.length) {
-      page.append(UI.empty('还没有错题', '去刷几组题，做错的会自动出现在这里。', h('a', { class: 'btn primary mt1', href: '#/practice' }, '开始刷题')));
+      page.append(UI.empty('错题本还是空的', '先去刷一组题，做错的题目会自动收进来方便考前扫雷。', h('a', { class: 'btn primary mt1', href: '#/practice' }, '去刷第一组题')));
       return page;
     }
 
